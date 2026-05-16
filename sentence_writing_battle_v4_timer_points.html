@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Writing Battle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+Thai:wght@500;700;800&display=swap');
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:'Baloo 2','Noto Sans Thai',sans-serif;color:white;background:radial-gradient(circle at 12% 12%,#ffe66d88 0 7%,transparent 8%),radial-gradient(circle at 88% 18%,#4cc9f088 0 8%,transparent 9%),linear-gradient(135deg,#14072f,#3a0ca3 48%,#0096c7);overflow-x:hidden}
+.screen{display:none;min-height:100vh;padding:14px;align-items:center;justify-content:center}.active{display:flex}
+.title{text-align:center;font-size:clamp(34px,7vw,78px);font-weight:800;line-height:1;text-shadow:0 7px 0 #21104f,0 0 30px #fff;margin:6px 0}
+.subtitle{text-align:center;font-size:clamp(18px,3vw,28px);font-weight:800;text-shadow:0 3px 12px #000;margin-bottom:12px}
+.card{width:min(1060px,96vw);background:linear-gradient(180deg,#fff,#fff5fb);color:#20114c;border:5px solid #fff;border-radius:34px;padding:22px;box-shadow:0 25px 70px #0008;text-align:center}
+.info{width:min(840px,96%);margin:10px auto;text-align:left;background:#eff8ff;border:3px solid #82dcff;border-radius:22px;padding:13px 16px;font-size:20px;line-height:1.45;color:#263554}
+.name{width:min(520px,92%);padding:16px 20px;border:4px solid #ffb703;border-radius:20px;font-size:26px;font-weight:800;text-align:center;outline:none}
+button{border:0;border-radius:20px;padding:13px 22px;margin:7px;font-family:inherit;font-size:22px;font-weight:800;cursor:pointer;box-shadow:0 8px 0 #0004}button:active{transform:translateY(5px);box-shadow:0 3px 0 #0004}
+.primary{background:linear-gradient(180deg,#ffe66d,#ffb703);color:#24123f}.pink{background:linear-gradient(180deg,#ff8acc,#ff006e);color:#fff}.blue{background:linear-gradient(180deg,#76e0ff,#159be8);color:#fff}.green{background:linear-gradient(180deg,#9cffb1,#16a34a);color:#073b18}
+.hud{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:min(1140px,98vw);display:flex;gap:7px;justify-content:center;align-items:center;flex-wrap:wrap;z-index:10}
+.pill{background:#ffffffee;color:#21123d;border:3px solid #fff;border-radius:999px;padding:7px 13px;font-size:18px;font-weight:800;box-shadow:0 8px 20px #0003}
+.game{width:min(1120px,98vw);min-height:calc(100vh - 82px);margin-top:58px;border:3px solid #ffffff55;border-radius:34px;padding:14px;background:linear-gradient(180deg,#ffffff18,#ffffff08);box-shadow:inset 0 0 60px #ffffff22,0 18px 70px #0005}
+.prompt{background:#ffffffee;color:#28134f;border:5px dashed #ffe66d;border-radius:28px;padding:16px;text-align:center;margin:8px auto 14px;width:min(930px,96%)}
+.thai{font-size:clamp(30px,5vw,58px);font-weight:800;line-height:1.1;color:#2a145f}.note{font-size:clamp(16px,2.4vw,24px);font-weight:800;color:#ff006e;margin-top:8px}
+.answer-area{background:#ffffffee;border:5px solid #fff;border-radius:30px;padding:18px;margin:10px auto;width:min(980px,98%)}
+.slots{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 12px}
+.sentenceLine{gap:8px}
+.slotsInner{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap}
+.period{font-size:clamp(36px,5vw,62px);font-weight:800;color:#ff006e;line-height:1;margin-left:0}
+.wordInput{width:clamp(88px,15vw,150px);padding:13px 10px;border:4px solid #7c3cff;border-radius:18px;font-family:inherit;font-size:clamp(22px,3.5vw,34px);font-weight:800;text-align:center;outline:none;background:#fff;color:#20114c}
+.wordInput.filled{background:#fff1b8;border-color:#ffb703}.wordInput.correct{background:#dcffe8;border-color:#16a34a}.wordInput.wrong{background:#ffe0ec;border-color:#ff006e}
+.feedback{text-align:center;min-height:62px;font-size:clamp(24px,4vw,46px);font-weight:800;margin:8px 0;text-shadow:0 3px 10px #000}.correctText{color:#9cffb1}.wrongText{color:#ffd166}
+.example{display:none;background:#fff7fb;color:#20114c;border:3px solid #ffc8dd;border-radius:20px;padding:12px;margin:8px auto;font-size:clamp(18px,3vw,28px);font-weight:800;width:min(850px,96%)}
+.review{background:#fff7fb;border:3px solid #ffc8dd;border-radius:18px;padding:12px;margin:9px 0;text-align:left;font-size:19px;color:#222}.scoreBig{font-size:clamp(56px,10vw,110px);font-weight:800;color:#ff006e;text-shadow:0 5px 0 #ffe66d;margin:6px 0}
+.brand{text-align:center;margin-top:8px;font-size:22px;font-weight:800;color:#ffe66d;text-shadow:0 0 10px #000}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:40}.piece{position:absolute;top:-8vh;font-size:28px;animation:fall 1.8s linear forwards}@keyframes fall{to{transform:translateY(115vh) rotate(540deg);opacity:0}}
+.wrongPop{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);background:#ffffffee;border:6px solid #ffe66d;border-radius:34px;padding:20px 34px;font-size:clamp(34px,7vw,78px);font-weight:800;color:#ff006e;box-shadow:0 24px 70px #0009;z-index:50;text-align:center;animation:wrongDance 2.2s ease forwards}
+@keyframes wrongDance{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-12deg)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(8deg)}55%{transform:translate(-50%,-50%) scale(1.06) rotate(5deg)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-65%) scale(.9)}}
+@media(max-width:760px){.screen{padding:8px;align-items:flex-start}#startScreen.active,#resultScreen.active{align-items:flex-start;padding-bottom:18px}.title{font-size:clamp(30px,10vw,50px)}.subtitle{font-size:clamp(16px,5vw,22px)}.card{padding:13px;border-radius:24px}.info{font-size:14px;line-height:1.3;padding:9px}.name{font-size:19px;padding:12px}button{font-size:17px;padding:10px 14px;margin:5px}.hud{top:5px;gap:3px}.pill{font-size:12px;padding:4px 7px}.game{margin-top:76px;min-height:calc(100vh - 82px);padding:8px;border-radius:24px}.thai{font-size:clamp(26px,8vw,40px)}.answer-area{padding:10px;border-radius:22px}.slots{gap:6px}.wordInput{width:clamp(70px,28vw,118px);font-size:clamp(19px,6vw,28px);padding:10px 6px;border-radius:14px}.feedback{font-size:clamp(19px,5vw,30px);min-height:48px}}
+</style>
+</head>
+<body>
+<div class="confetti" id="confetti"></div>
+<section id="startScreen" class="screen active"><div><div class="title">✍️ Sentence Writing Battle</div><div class="subtitle">Thai → English Sentence Builder</div><div class="card"><div class="info"><b>🎮 วิธีเล่น</b><br>อ่านโจทย์ภาษาไทย แล้วเติมคำภาษาอังกฤษลงในช่องว่างให้เป็นประโยคที่ถูกต้อง<br>เช่น <b>นั่นคือแมว 1 ตัว</b> → <b>That is a cat.</b><br>ถ้าคิดไม่ออก กดปุ่ม <b>ช่วยหน่อย</b> ระบบจะสุ่มเติมคำให้ 1–2 ช่อง ✨<br>⏱ มีเวลา <b>30 วินาทีต่อข้อ</b><br>🏆 ไม่ใช้ตัวช่วย = 2 คะแนน / ใช้ตัวช่วย = 1 คะแนน</div><div class="info"><b>🌟 เกมนี้ช่วยฝึกอะไร?</b><br>✅ ฝึกแต่งประโยคจากไทยเป็นอังกฤษ<br>✅ ฝึก this / that / these / those<br>✅ ฝึก a / an / plural nouns<br>✅ ฝึกนามนับไม่ได้ เช่น water, milk, bread, rice, advice<br>✅ ฝึกเรียงคำและเขียนประโยคให้ถูกต้อง</div><input id="playerName" class="name" placeholder="พิมพ์ชื่อผู้เล่น"><br><button class="primary" onclick="startGame()">Start Writing 🚀</button><button class="blue" onclick="toggleSound()">Sound: <span id="soundLabel">ON</span> 🔊</button></div><div class="brand">Infinite Learning Studio ⚡</div></div></section>
+<section id="gameScreen" class="screen"><div class="hud"><div class="pill">👧 <span id="showName">Player</span></div><div class="pill">ข้อ <span id="qNo">1</span>/30</div><div class="pill">⭐ Score <span id="score">0</span>/60</div><div class="pill">⏱ <span id="timer">30</span>s</div><div class="pill">💡 Help <span id="helpCount">0</span></div><button class="pink" onclick="goHome()">🏠 Home</button></div><div class="game"><div class="prompt"><div class="thai" id="thaiPrompt">นั่นคือแมว 1 ตัว</div><div class="note">เติมคำภาษาอังกฤษลงในช่องว่างให้ครบ • มีทั้งนามนับได้และนามนับไม่ได้</div></div><div class="answer-area"><div class="slots sentenceLine"><div id="slots" class="slotsInner"></div><span class="period">.</span></div><button class="green" onclick="giveHelp()">ช่วยหน่อย 💡</button><button class="blue" onclick="checkAnswer()">ตรวจคำตอบ ✅</button><button class="pink" onclick="showAnswer()">ดูเฉลย 👀</button><div class="feedback" id="feedback"></div><div class="example" id="exampleBox"></div><button id="nextBtn" class="primary" style="display:none" onclick="nextQuestion()">ข้อถัดไป ➡️</button></div></div></section>
+<section id="resultScreen" class="screen"><div class="card"><h1>🏆 Writing Result 🏆</h1><div class="scoreBig"><span id="finalScore">0</span>/60</div><button class="primary" onclick="restartGame()">Play Again 🔁</button><button class="blue" onclick="showReview()">Review Sentences 📝</button><button class="pink" onclick="goHome()">🏠 Home</button><div id="reviewBox" style="display:none;max-height:55vh;overflow:auto"></div></div></section>
+<script>
+const questions=[
+{th:"นั่นคือแมว 1 ตัว",ans:["That","is","a","cat"]},
+{th:"นี่คือสุนัข 1 ตัว",ans:["This","is","a","dog"]},
+{th:"เหล่านี้คือแมว 2 ตัว",ans:["These","are","two","cats"]},
+{th:"เหล่านั้นคือสุนัข 3 ตัว",ans:["Those","are","three","dogs"]},
+{th:"นี่คือแอปเปิล 1 ลูก",ans:["This","is","an","apple"]},
+{th:"นั่นคือไข่ 1 ฟอง",ans:["That","is","an","egg"]},
+{th:"เหล่านี้คือหนังสือ 4 เล่ม",ans:["These","are","four","books"]},
+{th:"เหล่านั้นคือกล่อง 5 ใบ",ans:["Those","are","five","boxes"]},
+{th:"นี่คือเด็กผู้ชาย 1 คน",ans:["This","is","a","boy"]},
+{th:"นั่นคือเด็กผู้หญิง 1 คน",ans:["That","is","a","girl"]},
+{th:"เหล่านี้คือเด็ก 2 คน",ans:["These","are","two","children"]},
+{th:"เหล่านั้นคือคน 6 คน",ans:["Those","are","six","people"]},
+{th:"นี่คือน้ำ 1 แก้ว",ans:["This","is","a","glass","of","water"]},
+{th:"นั่นคือนม 1 ขวด",ans:["That","is","a","bottle","of","milk"]},
+{th:"เหล่านี้คือขนมปัง 2 แถว",ans:["These","are","two","loaves","of","bread"]},
+{th:"เหล่านั้นคือข้าว 3 ชาม",ans:["Those","are","three","bowls","of","rice"]},
+{th:"นี่คือคำแนะนำ 1 ข้อ",ans:["This","is","a","piece","of","advice"]},
+{th:"นั่นคือเฟอร์นิเจอร์ 1 ชิ้น",ans:["That","is","a","piece","of","furniture"]},
+{th:"เหล่านี้คือกาแฟ 2 ถ้วย",ans:["These","are","two","cups","of","coffee"]},
+{th:"เหล่านั้นคือชา 4 ถ้วย",ans:["Those","are","four","cups","of","tea"]},
+{th:"นี่คือดินสอ 1 แท่ง",ans:["This","is","a","pencil"]},
+{th:"นั่นคือรถบัส 1 คัน",ans:["That","is","a","bus"]},
+{th:"เหล่านี้คือปลา 5 ตัว",ans:["These","are","five","fish"]},
+{th:"เหล่านั้นคือมะเขือเทศ 4 ลูก",ans:["Those","are","four","tomatoes"]},
+{th:"นี่คือส้ม 1 ผล",ans:["This","is","an","orange"]},
+{th:"นั่นคือช้อน 1 คัน",ans:["That","is","a","spoon"]},
+{th:"เหล่านี้คือรถยนต์ 2 คัน",ans:["These","are","two","cars"]},
+{th:"เหล่านั้นคือกระเป๋า 3 ใบ",ans:["Those","are","three","bags"]},
+{th:"นี่คือโต๊ะ 1 ตัว",ans:["This","is","a","table"]},
+{th:"เหล่านั้นคือดอกไม้ 6 ดอก",ans:["Those","are","six","flowers"]}
+];
+let current=0,score=0,helpUsed=0,soundOn=true,audioCtx=null;let usedHelpThisQuestion=false;let timeLeft=30,timerId=null;
+function $(id){return document.getElementById(id)}function norm(s){return String(s).trim().toLowerCase().replace(/[.!?]/g,"")}
+function initAudio(){if(!audioCtx){audioCtx=new (window.AudioContext||window.webkitAudioContext)()}if(audioCtx.state==="suspended")audioCtx.resume()}
+function beep(f=440,d=.12,t="sine",v=.12){if(!soundOn)return;initAudio();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}
+function soundClick(){beep(520,.07,"square",.08)}function soundCorrect(){beep(660,.08);setTimeout(()=>beep(880,.09),80);setTimeout(()=>beep(1160,.13,"triangle"),160)}function soundWrong(){beep(170,.16,"sawtooth");setTimeout(()=>beep(105,.20,"sawtooth"),140)}function soundWin(){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.16,"triangle"),i*120))}function soundTick(){beep(760,.045,"square",.07)}
+function toggleSound(){soundOn=!soundOn;$("soundLabel").textContent=soundOn?"ON":"OFF";if(soundOn){initAudio();soundClick()}}
+function showScreen(id){["startScreen","gameScreen","resultScreen"].forEach(s=>$(s).classList.remove("active"));$(id).classList.add("active")}
+function startGame(){initAudio();soundClick();clearInterval(timerId);current=0;score=0;helpUsed=0;$("showName").textContent=$("playerName").value.trim()||"Player";$("score").textContent=score;$("helpCount").textContent=helpUsed;showScreen("gameScreen");loadQuestion()}
+function startTimer(){
+clearInterval(timerId);
+timerId=setInterval(()=>{
+timeLeft--;
+$("timer").textContent=timeLeft;
+if(timeLeft<=5 && timeLeft>0) soundTick();
+if(timeLeft<=0){
+clearInterval(timerId);
+$("feedback").innerHTML='<span class="wrongText">⏱ หมดเวลาแล้วจ้า ดูเฉลยแล้วไปต่อได้เลย</span>';
+soundWrong();
+showAnswer();
+}
+},1000);
+}
+function loadQuestion(){clearInterval(timerId);if(current>=questions.length){endGame();return}usedHelpThisQuestion=false;timeLeft=30;$("timer").textContent=timeLeft;startTimer();const q=questions[current];$("qNo").textContent=current+1;$("thaiPrompt").textContent=q.th;$("feedback").textContent="";$("exampleBox").style.display="none";$("nextBtn").style.display="none";const slots=$("slots");slots.innerHTML="";q.ans.forEach((w,i)=>{const inp=document.createElement("input");inp.className="wordInput";inp.dataset.index=i;inp.autocomplete="off";inp.autocapitalize="none";inp.spellcheck=false;inp.placeholder=i+1;inp.addEventListener("keydown",e=>{if(e.key==="Enter")checkAnswer()});slots.appendChild(inp)});setTimeout(()=>slots.querySelector("input")?.focus(),100)}
+function getInputs(){return [...document.querySelectorAll(".wordInput")]}
+function giveHelp(){soundClick();usedHelpThisQuestion=true;const q=questions[current],inputs=getInputs().filter(x=>!x.value.trim());if(!inputs.length)return;const amount=Math.min(inputs.length,Math.random()<.55?1:2);for(let i=0;i<amount;i++){const pick=inputs.splice(Math.floor(Math.random()*inputs.length),1)[0],idx=+pick.dataset.index;pick.value=q.ans[idx];pick.classList.add("filled")}helpUsed++;$("helpCount").textContent=helpUsed;$("feedback").innerHTML="💡 เติมตัวช่วยให้แล้วจ้า"}
+function checkAnswer(){soundClick();const q=questions[current],inputs=getInputs();let ok=true;inputs.forEach((inp,i)=>{inp.classList.remove("correct","wrong");if(norm(inp.value)!==norm(q.ans[i])){ok=false;inp.classList.add("wrong")}else inp.classList.add("correct")});if(ok){clearInterval(timerId);let points=usedHelpThisQuestion?1:2;score+=points;$("score").textContent=score;$("feedback").innerHTML='<span class="correctText">✨ ถูกต้องจ้า! ได้ '+points+' คะแนน 🎉</span>';soundCorrect();confetti(45);$("nextBtn").style.display="inline-block"}else{$("feedback").innerHTML='<span class="wrongText">😜 ยังไม่ใช่น้า ลองดูช่องสีชมพูอีกที</span>';soundWrong();wrongPop("😜 ยังไม่ใช่น้า<br><span style='font-size:.45em;color:#24123f'>ลองแก้ช่องสีชมพูดูจ้า</span>")}}
+function showAnswer(){soundClick();clearInterval(timerId);const q=questions[current];$("exampleBox").style.display="block";$("exampleBox").innerHTML="✅ เฉลย: <b>"+q.ans.join(" ")+".</b>";getInputs().forEach((inp,i)=>{inp.value=q.ans[i];inp.classList.add("filled")});$("nextBtn").style.display="inline-block"}
+function wrongPop(msg){const d=document.createElement("div");d.className="wrongPop";d.innerHTML=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
+function confetti(n=40){const icons=["✨","🌟","🎉","💖","🌈"],box=$("confetti");for(let i=0;i<n;i++){const p=document.createElement("div");p.className="piece";p.textContent=icons[Math.floor(Math.random()*icons.length)];p.style.left=Math.random()*100+"vw";p.style.animationDelay=(Math.random()*.4)+"s";p.style.fontSize=(18+Math.random()*22)+"px";box.appendChild(p);setTimeout(()=>p.remove(),2200)}}
+function nextQuestion(){soundClick();clearInterval(timerId);current++;loadQuestion()}
+function endGame(){clearInterval(timerId);soundWin();confetti(90);$("finalScore").textContent=score;showScreen("resultScreen")}
+function showReview(){soundClick();const box=$("reviewBox");box.style.display="block";box.innerHTML="<h2>📝 Review Sentences</h2>"+questions.map((q,i)=>`<div class="review"><b>${i+1}. ${q.th}</b><br>✅ ${q.ans.join(" ")}.</div>`).join("")}
+function restartGame(){soundClick();clearInterval(timerId);showScreen("startScreen")}function goHome(){soundClick();clearInterval(timerId);showScreen("startScreen")}
+</script>
+</body>
+</html>
